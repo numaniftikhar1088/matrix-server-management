@@ -1,0 +1,70 @@
+# Matrix Hookshot configuration
+# Reference: https://matrix-org.github.io/matrix-hookshot/latest/setup.html
+#
+# This file is a TEMPLATE. On the host, secrets are injected from /etc/matrix-hookshot/.env
+# by scripts/deploy.sh which produces the real config.yml.
+
+bridge:
+  domain: chat.nextlayer.work
+  url: http://localhost:8008
+  mediaUrl: https://chat.nextlayer.work
+  port: 9993
+  bindAddress: 127.0.0.1
+
+# Passkey used to encrypt OAuth tokens at rest.
+# Generated once by scripts/generate-secrets.sh — never commit this file.
+passFile: /etc/matrix-hookshot/passkey.pem
+
+logging:
+  level: info
+  colorize: false
+  json: false
+  timestampFormat: HH:mm:ss:SSS
+
+# Listeners — three separate ports, all bound to localhost.
+# nginx routes public HTTPS traffic to the webhook listener only.
+listeners:
+  - port: 9000
+    bindAddress: 127.0.0.1
+    resources:
+      - webhooks
+  - port: 9001
+    bindAddress: 127.0.0.1
+    resources:
+      - metrics
+  - port: 9002
+    bindAddress: 127.0.0.1
+    resources:
+      - provisioning
+
+# GitHub integration.
+# Inbound-only for Milestone 1. The `oauth` block is configured so two-way
+# can be enabled later without redeploy — just bump GitHub App permissions
+# to write and have users run `!hookshot github login`.
+github:
+  auth:
+    # Replaced at deploy time from $GITHUB_APP_ID
+    id: __GITHUB_APP_ID__
+    # Path to private key downloaded from GitHub App settings.
+    # Stored at /etc/matrix-hookshot/github-private-key.pem (chmod 600, owned by hookshot user).
+    privateKeyFile: /etc/matrix-hookshot/github-private-key.pem
+  webhook:
+    # Replaced at deploy time from $GITHUB_WEBHOOK_SECRET
+    secret: __GITHUB_WEBHOOK_SECRET__
+  oauth:
+    # Pre-wired for future two-way support.
+    client_id: __GITHUB_CLIENT_ID__
+    client_secret: __GITHUB_CLIENT_SECRET__
+    redirect_uri: https://chat.nextlayer.work/webhooks/github/oauth
+  defaultOptions:
+    showIssueRoomLink: true
+    hotlinkIssues:
+      prefix: "#"
+
+# Permissions — who can use bridge commands in Matrix rooms.
+# Locked to the local homeserver by default. Adjust as needed.
+permissions:
+  - actor: "@*:chat.nextlayer.work"
+    services:
+      - service: github
+        level: notifications

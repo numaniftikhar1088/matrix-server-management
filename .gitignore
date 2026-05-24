@@ -1,0 +1,21 @@
+# Secrets — never commit
+.env
+*.pem
+tokens.env
+/etc/
+
+# Rendered configs (templates with .example are committed, real renders are not)
+hookshot/config/config.yml
+hookshot/config/registration.yml
+
+# OS / editor / tooling
+.DS_Store
+*.swp
+*.swo
+.idea/
+.vscode/
+.claude/
+
+# Node (if anyone runs hookshot from the repo for local testing)
+node_modules/
+npm-debug.log*
