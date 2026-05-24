@@ -1,0 +1,37 @@
+[Unit]
+Description=Matrix Hookshot — GitHub Projects bridge
+Documentation=https://matrix-org.github.io/matrix-hookshot/latest/setup.html
+After=network-online.target matrix-synapse.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=hookshot
+Group=hookshot
+WorkingDirectory=/opt/matrix-hookshot
+
+# Load secrets from environment file (chmod 600, owned by hookshot user).
+EnvironmentFile=/etc/matrix-hookshot/.env
+
+# Hookshot is invoked via its npm-installed binary.
+ExecStart=/usr/bin/node /opt/matrix-hookshot/lib/App/BridgeApp.js /etc/matrix-hookshot/config.yml /etc/matrix-hookshot/registration.yml
+
+Restart=on-failure
+RestartSec=10s
+TimeoutStopSec=30s
+
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/etc/matrix-hookshot /var/log/matrix-hookshot
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=false
+
+[Install]
+WantedBy=multi-user.target
